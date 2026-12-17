@@ -42,7 +42,7 @@ if(reducedMotion||!("IntersectionObserver" in window)){
   function enqueue(el){if(el.dataset.swarmQueued||el.classList.contains("is-visible"))return;el.dataset.swarmQueued="1";queue.push(el);dispatch()}
   function dispatch(){while(running<cursors.length&&queue.length){const agent=cursors.find(c=>!c.busy);if(!agent)break;const target=queue.shift();if(!target.isConnected)continue;agent.busy=true;running++;build(agent,target)}}
   const ease=t=>1-Math.pow(1-t,3);
-  function travel(agent,x,y,duration=480){return new Promise(resolve=>{const sx=agent.x,sy=agent.y,start=performance.now();function step(now){const t=Math.min(1,(now-start)/duration),k=ease(t);agent.x=sx+(x-sx)*k;agent.y=sy+(y-sy)*k;if(t<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})}
+  function travel(agent,x,y,duration=480){agent.tx=x;agent.ty=y;return new Promise(resolve=>setTimeout(resolve,duration))}
   async function build(agent,target){
     let rect=target.getBoundingClientRect();
     if(rect.bottom<0||rect.top>innerHeight){await travel(agent,Math.max(20,Math.min(innerWidth-30,rect.left+rect.width*.5)),Math.max(40,Math.min(innerHeight-40,rect.top+rect.height*.5)),360);rect=target.getBoundingClientRect()}
