@@ -75,3 +75,6 @@ if(reducedMotion||!("IntersectionObserver" in window)){
   animate();
   addEventListener("pagehide",()=>{cancelAnimationFrame(frame);observer.disconnect()},{once:true});
 }
+
+const navSections=document.querySelectorAll("main section[id]"),navLinks=document.querySelectorAll(".primary-nav a[href^='#']");
+if("IntersectionObserver" in window){const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)navLinks.forEach(link=>link.classList.toggle("is-current",link.getAttribute("href")==="#"+entry.target.id))}),{rootMargin:"-35% 0px -55% 0px"});navSections.forEach(section=>navObserver.observe(section))}
