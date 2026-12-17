@@ -15,7 +15,7 @@
 .swarm-tag{position:absolute;top:12px;left:10px;padding:4px 6px;background:var(--cursor-color);color:#fff;font:8px/1 var(--mono);letter-spacing:.06em;white-space:nowrap;box-shadow:2px 2px 0 #20272118}
 .swarm-selection{position:fixed;z-index:79;pointer-events:none;border:1px solid var(--selection-color);opacity:0;transform:scale(.985);transition:opacity .12s,transform .18s;box-shadow:0 0 0 1px color-mix(in srgb,var(--selection-color) 15%,transparent)}
 .swarm-selection:before,.swarm-selection:after{content:"";position:absolute;width:6px;height:6px;background:var(--selection-color)}
-.swarm-selection:before{left:-3px;top:-3px;box-shadow:calc(100% + var(--unused,0px)) 0 0 var(--selection-color)}
+.swarm-selection:before{left:-3px;top:-3px}
 .swarm-selection:after{right:-3px;bottom:-3px}
 .swarm-selection.is-active{opacity:1;transform:scale(1)}
 .reveal{transition:opacity .55s,transform .65s cubic-bezier(.2,.7,.2,1),clip-path .7s}
