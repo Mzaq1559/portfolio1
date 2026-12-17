@@ -17,13 +17,9 @@
   };
 
   const pageLinks = [
-    {x:116,y:488,w:184,h:48,href:"#projects",label:"Explore projects"},
     {x:312,y:488,w:156,h:48,href:GITHUB,label:"View GitHub",external:true},
     {x:116,y:1770,w:180,h:34,href:GITHUB,label:"Explore my code",external:true},
-    {x:144,y:3176,w:274,h:44,href:LINKS.medibook,label:"View MediBook AI project",external:true},
-    {x:499,y:3176,w:274,h:44,href:LINKS.traffic,label:"View TrafficVision AI project",external:true},
-    {x:854,y:3176,w:274,h:44,href:LINKS.maritime,label:"View Maritime Sentinel AI project",external:true},
-    {x:116,y:3596,w:184,h:48,href:LINKS.email,label:"Contact Zulqarnain"}
+    {x:116,y:3596,w:184,h:48,href:GITHUB,label:"Explore GitHub",external:true}
   ];
 
   const techLinks = [
@@ -35,9 +31,7 @@
   ];
 
   const footerLinks = [
-    {x:560,y:3760,w:120,h:28,href:"#projects",label:"Projects"},
     {x:560,y:3790,w:120,h:28,href:"#interests",label:"Interests"},
-    {x:560,y:3820,w:120,h:28,href:"#projects",label:"Pricing"},
     {x:760,y:3760,w:140,h:28,href:"#journey",label:"About me"},
     {x:760,y:3790,w:140,h:28,href:LINKS.linkedin,label:"LinkedIn",external:true},
     {x:760,y:3820,w:140,h:28,href:GITHUB,label:"GitHub",external:true},
@@ -48,7 +42,6 @@
 
   const navLinks = [
     {x:530,y:34,w:90,h:36,href:"#top",label:"Portfolio"},
-    {x:626,y:34,w:90,h:36,href:"#projects",label:"Projects"},
     {x:722,y:34,w:90,h:36,href:"#journey",label:"Journey"},
     {x:818,y:34,w:90,h:36,href:"#contact",label:"Contact"},
     {x:1044,y:36,w:136,h:40,href:LINKS.email,label:"Contact Zulqarnain"}
@@ -84,6 +77,24 @@
     if (!page || !nav || page.dataset.linksReady) return false;
     page.dataset.linksReady = "true";
 
+
+    // The Selected Projects section has been removed from the visible portfolio.
+    // Hide its canvas-rendered elements without touching the rest of the reference animation.
+    const hideRemovedSection = () => {
+      const canvas = page.querySelector(".canvas");
+      if (!canvas) return;
+      canvas.querySelectorAll(".el-text,.el-rect").forEach((el) => {
+        const y = Number.parseFloat(el.style.top || "NaN");
+        if (Number.isFinite(y) && y >= 2640 && y < 3280) {
+          el.style.visibility = "hidden";
+          el.style.pointerEvents = "none";
+        }
+      });
+    };
+    hideRemovedSection();
+    const sectionObserver = new MutationObserver(hideRemovedSection);
+    sectionObserver.observe(page, {childList:true,subtree:true,attributes:true,attributeFilter:["style"]});
+
     const pageLayer = document.createElement("div");
     pageLayer.setAttribute("aria-label","Portfolio navigation and project links");
     pageLayer.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:40;overflow:visible";
@@ -94,7 +105,7 @@
     document.body.appendChild(navLayer);
 
     const targets = [
-      ["top",0],["interests",772],["journey",2120],["projects",2640],["contact",3280]
+      ["top",0],["interests",772],["journey",2120],["contact",3280]
     ];
     const targetNodes = targets.map(([id,y]) => {
       const el=document.createElement("span");
