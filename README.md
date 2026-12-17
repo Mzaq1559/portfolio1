@@ -9,14 +9,15 @@ A lightweight editorial portfolio for a Dev & Data Engineer and Computer Science
 
 Inspired by the public behavior of [Swarm by Califa](https://github.com/califa/swarm-site): a digital composition that feels assembled as a visitor explores it. This project independently recreates that idea through staged scroll reveals, clipped typography, and composed visual diagrams. No Swarm source code, bundled assets, or visual assets are copied. The reference repository exposed no repository-level license at inspection time, so its behavior was studied rather than its code reused.
 
-There are no cursor trails, cursor swarms, particle clouds, or blocking loading sequences.
+The page now uses an original, lightweight cursor-swarm choreography: seven named agents travel to visible content, draw selection frames, and trigger section reveals as the visitor scrolls. When no build task is active, the agents flock around the visitor's pointer. The portfolio remains real HTML underneath; the overlay is decorative and pointer-transparent. Reduced-motion preferences bypass the animation and reveal the content immediately.
 
 ## Features
 
 - Responsive hero, about, selected projects, journey, education, and contact sections.
 - Six repository-linked projects with README-grounded descriptions.
 - Custom CSS project illustrations; no stock photography.
-- Scroll progress, mobile navigation, section-aware navigation, and intersection-based reveals.
+- Seven-agent cursor swarm with named cursors, motion trails, flocking behavior, selection frames, and scroll-triggered content reveals.
+- Scroll progress, mobile navigation, section-aware navigation, and reduced-motion fallback.
 - Reduced-motion support and static fallback.
 - Semantic landmarks, skip link, keyboard focus styles, and accessible navigation labels.
 - SEO description, Open Graph metadata, theme color, and SVG favicon.

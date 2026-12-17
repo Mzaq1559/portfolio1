@@ -1,7 +1,9 @@
 name: Deploy portfolio to GitHub Pages
 on:
   push:
-    branches: ["main", "feature/portfolio-implementation"]
+    branches: ["main", "feature/portfolio-implementation", "feature/real-cursor-swarm"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: read
