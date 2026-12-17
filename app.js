@@ -20,5 +20,58 @@ document.querySelector("#social-links").innerHTML=profile.socials.map((s,i)=>'<a
 document.querySelector("#email-link").href="mailto:"+profile.email;document.querySelector("#year").textContent=new Date().getFullYear();
 const menu=document.querySelector(".menu-toggle"),nav=document.querySelector("#primary-nav");menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")==="true";menu.setAttribute("aria-expanded",String(!open));menu.setAttribute("aria-label",open?"Open navigation":"Close navigation");nav.classList.toggle("is-open",!open)});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{menu.setAttribute("aria-expanded","false");nav.classList.remove("is-open")}));
 const bar=document.querySelector("#scroll-progress");let queued=false;function progress(){const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform="scaleX("+(max>0?scrollY/max:0)+")";queued=false}addEventListener("scroll",()=>{if(!queued){requestAnimationFrame(progress);queued=true}},{passive:true});progress();
-const targets=document.querySelectorAll(".reveal"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;if("IntersectionObserver" in window&&!reduced){const io=new IntersectionObserver((entries,obs)=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");obs.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -36px 0px"});targets.forEach(el=>io.observe(el))}else targets.forEach(el=>el.classList.add("is-visible"));
-const sections=document.querySelectorAll("main section[id]"),links=document.querySelectorAll(".primary-nav a[href^='#']");if("IntersectionObserver" in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("is-current",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-35% 0px -55% 0px"});sections.forEach(s=>io.observe(s))}
+
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const swarmTargets=[...document.querySelectorAll(".reveal")];
+if(reducedMotion||!("IntersectionObserver" in window)){
+  swarmTargets.forEach(el=>el.classList.add("is-visible"));
+}else{
+  const palette=["#e65f48","#4b79d8","#8a62bd","#d09b35","#299b83","#db6e9e","#596c42"];
+  const names=["ZUL","BUILD","DESIGN","REVIEW","SYSTEMS","VERIFY","SHIP"];
+  const swarmRoot=document.createElement("div");swarmRoot.className="swarm-layer";swarmRoot.setAttribute("aria-hidden","true");
+  const trailCanvas=document.createElement("canvas");trailCanvas.className="swarm-trails";swarmRoot.append(trailCanvas);document.body.append(swarmRoot);
+  const ctx=trailCanvas.getContext("2d");
+  const cursors=names.map((name,i)=>{const el=document.createElement("div");el.className="swarm-cursor";el.style.setProperty("--cursor-color",palette[i]);el.innerHTML='<span class="swarm-pointer"></span><span class="swarm-tag">'+name+'</span>';swarmRoot.append(el);return {el,x:innerWidth*.5,y:innerHeight*.5,tx:innerWidth*.5,ty:innerHeight*.5,trail:[],busy:false,id:i}});
+  let pointer={x:innerWidth*.5,y:innerHeight*.45},lastScroll=scrollY,queue=[],running=0,frame=0;
+  function resize(){const dpr=Math.min(devicePixelRatio||1,2);trailCanvas.width=innerWidth*dpr;trailCanvas.height=innerHeight*dpr;trailCanvas.style.width=innerWidth+"px";trailCanvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+  resize();addEventListener("resize",resize,{passive:true});
+  addEventListener("pointermove",e=>{pointer={x:e.clientX,y:e.clientY}},{passive:true});
+  const box=document.createElement("div");box.className="swarm-selection";swarmRoot.append(box);
+  function drawBox(rect,color){box.style.setProperty("--selection-color",color);box.style.left=rect.left+"px";box.style.top=rect.top+"px";box.style.width=rect.width+"px";box.style.height=rect.height+"px";box.classList.add("is-active")}
+  function clearBox(){box.classList.remove("is-active")}
+  function enqueue(el){if(el.dataset.swarmQueued||el.classList.contains("is-visible"))return;el.dataset.swarmQueued="1";queue.push(el);dispatch()}
+  function dispatch(){while(running<cursors.length&&queue.length){const agent=cursors.find(c=>!c.busy);if(!agent)break;const target=queue.shift();if(!target.isConnected)continue;agent.busy=true;running++;build(agent,target)}}
+  const ease=t=>1-Math.pow(1-t,3);
+  function travel(agent,x,y,duration=480){return new Promise(resolve=>{const sx=agent.x,sy=agent.y,start=performance.now();function step(now){const t=Math.min(1,(now-start)/duration),k=ease(t);agent.x=sx+(x-sx)*k;agent.y=sy+(y-sy)*k;if(t<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})}
+  async function build(agent,target){
+    let rect=target.getBoundingClientRect();
+    if(rect.bottom<0||rect.top>innerHeight){await travel(agent,Math.max(20,Math.min(innerWidth-30,rect.left+rect.width*.5)),Math.max(40,Math.min(innerHeight-40,rect.top+rect.height*.5)),360);rect=target.getBoundingClientRect()}
+    const x=Math.max(12,Math.min(innerWidth-24,rect.left+Math.min(rect.width*.5,Math.max(12,rect.width*.18))));
+    const y=Math.max(18,Math.min(innerHeight-24,rect.top+Math.min(rect.height*.5,24)));
+    await travel(agent,x,y,Math.min(720,360+Math.hypot(x-agent.x,y-agent.y)*.35));
+    rect=target.getBoundingClientRect();
+    drawBox({left:Math.max(3,rect.left-5),top:Math.max(3,rect.top-5),width:Math.min(innerWidth-6,rect.width+10),height:Math.min(innerHeight-6,rect.height+10)},palette[agent.id]);
+    await new Promise(r=>setTimeout(r,110));
+    target.classList.add("is-visible","swarm-built");
+    await new Promise(r=>setTimeout(r,250));
+    clearBox();
+    const nextX=Math.max(12,Math.min(innerWidth-24,rect.right-8)),nextY=Math.max(18,Math.min(innerHeight-24,rect.bottom-8));
+    await travel(agent,nextX,nextY,220);
+    agent.busy=false;running--;dispatch();
+  }
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){enqueue(entry.target);observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:"0px 0px -8% 0px"});
+  swarmTargets.forEach(el=>observer.observe(el));
+  function animate(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const c of cursors){
+      if(!c.busy){const angle=performance.now()*.00055+c.id*(Math.PI*2/cursors.length);const radius=22+(c.id%3)*12;c.tx=pointer.x+Math.cos(angle)*radius;c.ty=pointer.y+Math.sin(angle)*radius}
+      c.x+=(c.tx-c.x)* (c.busy?.22:.075);c.y+=(c.ty-c.y)*(c.busy?.22:.075);
+      c.trail.push({x:c.x,y:c.y});if(c.trail.length>9)c.trail.shift();
+      if(c.trail.length>2){ctx.beginPath();ctx.moveTo(c.trail[0].x,c.trail[0].y);c.trail.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle=palette[c.id]+"55";ctx.lineWidth=1.2;ctx.stroke()}
+      c.el.style.transform="translate3d("+c.x+"px,"+c.y+"px,0)";
+    }
+    frame=requestAnimationFrame(animate)
+  }
+  animate();
+  addEventListener("pagehide",()=>{cancelAnimationFrame(frame);observer.disconnect()},{once:true});
+}
